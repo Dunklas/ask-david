@@ -37,8 +37,7 @@ jobs:
       run:
         working-directory: web
     steps:
-      - name: Require successful change detection
-        if: github.event_name == 'pull_request' && needs.changes.result != 'success'
+      - if: github.event_name == 'pull_request' && needs.changes.result != 'success'
         working-directory: .
         run: exit 1
       - uses: actions/checkout@v7
@@ -56,8 +55,7 @@ jobs:
       run:
         working-directory: web
     steps:
-      - name: Require successful change detection
-        if: github.event_name == 'pull_request' && needs.changes.result != 'success'
+      - if: github.event_name == 'pull_request' && needs.changes.result != 'success'
         working-directory: .
         run: exit 1
       - uses: actions/checkout@v7
