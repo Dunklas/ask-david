@@ -6,9 +6,6 @@ on:
   pull_request:
     branches:
       - main
-    paths:
-      - web/**
-      - .github/workflows/*
   workflow_dispatch:
 
 permissions:
@@ -16,12 +13,34 @@ permissions:
   contents: read
 
 jobs:
-  verify-frontend:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      web: ${{ steps.filter.outputs.web }}
+    steps:
+      - uses: dorny/paths-filter@v4
+        if: github.event_name == 'pull_request'
+        id: filter
+        with:
+          filters: |
+            web:
+              - 'web/**'
+              - '.github/workflows/*'
+
+  verify:
+    name: verify-web
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.result != 'success' || needs.changes.outputs.web != 'false') }}
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: web
     steps:
+      - if: github.event_name == 'pull_request' && needs.changes.result != 'success'
+        working-directory: .
+        run: exit 1
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
@@ -30,11 +49,16 @@ jobs:
       - run: npm run validate
 
   build:
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.result != 'success' || needs.changes.outputs.web != 'false') }}
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: web
     steps:
+      - if: github.event_name == 'pull_request' && needs.changes.result != 'success'
+        working-directory: .
+        run: exit 1
       - uses: actions/checkout@v7
       - name: configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
@@ -89,7 +113,7 @@ jobs:
 
   dependabot:
     if: ${{ github.actor == 'dependabot[bot]' && github.event_name == 'pull_request'}}
-    needs: [verify-frontend, build]
+    needs: [verify, build]
     runs-on: ubuntu-latest
     steps:
       - run: gh pr merge --auto --squash "$PR_URL"

@@ -9,9 +9,6 @@ on:
   pull_request:
     branches:
       - main
-    paths:
-      - iac/*
-      - .github/workflows/*
   workflow_dispatch:
 
 permissions:
@@ -19,12 +16,34 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      infrastructure: ${{ steps.filter.outputs.infrastructure }}
+    steps:
+      - uses: dorny/paths-filter@v4
+        if: github.event_name == 'pull_request'
+        id: filter
+        with:
+          filters: |
+            infrastructure:
+              - 'iac/**'
+              - '.github/workflows/*'
+
   verify:
+    name: verify-infra
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.result != 'success' || needs.changes.outputs.infrastructure != 'false') }}
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: iac
     steps:
+      - if: github.event_name == 'pull_request' && needs.changes.result != 'success'
+        working-directory: .
+        run: exit 1
       - uses: actions/checkout@v7
       - uses: hashicorp/setup-terraform@v4
       - run: terraform init -input=false -backend=false
@@ -40,11 +59,16 @@ jobs:
           trivyignores: iac/.trivyignore
   
   deploy:
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.result != 'success' || needs.changes.outputs.infrastructure != 'false') }}
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: iac
     steps:
+      - if: github.event_name == 'pull_request' && needs.changes.result != 'success'
+        working-directory: .
+        run: exit 1
       - uses: actions/checkout@v7
       - uses: hashicorp/setup-terraform@v4
       - name: Configure AWS Credentials
@@ -67,6 +91,6 @@ jobs:
             -out=tfplan \
             -input=false
       - name: terraform apply
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         run: |
           terraform apply -input=false tfplan
