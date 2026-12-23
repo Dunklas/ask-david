@@ -9,9 +9,6 @@ on:
   pull_request:
     branches:
       - main
-    paths:
-      - iac/*
-      - .github/workflows/*
   workflow_dispatch:
 
 permissions:
@@ -19,7 +16,25 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      infrastructure: ${{ steps.filter.outputs.infrastructure }}
+    steps:
+      - uses: dorny/paths-filter@v4
+        if: github.event_name == 'pull_request'
+        id: filter
+        with:
+          filters: |
+            infrastructure:
+              - 'iac/**'
+              - '.github/workflows/*'
+
   verify:
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.infrastructure != 'false'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -40,6 +55,8 @@ jobs:
           trivyignores: iac/.trivyignore
   
   deploy:
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.infrastructure != 'false'
     runs-on: ubuntu-latest
     defaults:
       run:
