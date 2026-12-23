@@ -32,7 +32,7 @@ const BrainStatusIcon = ({
     <button
       aria-label={statusLabel}
       className={cn(
-        "fixed left-4 top-4 z-50 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-lg backdrop-blur sm:left-6 sm:top-6",
+        "fixed left-4 top-4 z-50 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card/90 text-foreground shadow-lg backdrop-blur-sm sm:left-6 sm:top-6",
         isClickable
           ? "cursor-pointer transition-colors hover:bg-accent/20"
           : "cursor-default",
@@ -49,17 +49,17 @@ const BrainStatusIcon = ({
           className={cn("h-5 w-5", status === "loading" && "animate-pulse")}
         />
         {status === "loading" && progressLabel && (
-          <span className="absolute -right-3 -top-2 inline-flex min-w-8 items-center justify-center rounded-full bg-accent px-1 py-0.5 text-[9px] font-semibold leading-none text-accent-foreground shadow-sm">
+          <span className="absolute -right-3 -top-2 inline-flex min-w-8 items-center justify-center rounded-full bg-accent px-1 py-0.5 text-[9px] font-semibold leading-none text-accent-foreground shadow-xs">
             {progressLabel}
           </span>
         )}
         {status === "error" && (
-          <span className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-sm">
+          <span className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-xs">
             <X className="h-3 w-3" strokeWidth={3} />
           </span>
         )}
         {status === "success" && (
-          <span className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-green-600 text-white shadow-sm dark:bg-green-500">
+          <span className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-green-600 text-white shadow-xs dark:bg-green-500">
             <Check className="h-3 w-3" strokeWidth={3} />
           </span>
         )}

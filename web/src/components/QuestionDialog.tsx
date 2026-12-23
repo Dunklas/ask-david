@@ -44,7 +44,7 @@ const QuestionDialog = ({ onClose, onSubmit }: Props) => {
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-5 overflow-y-auto px-1 py-2">
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <Label htmlFor="question">Question</Label>
             <Input
               autoFocus
@@ -61,7 +61,7 @@ const QuestionDialog = ({ onClose, onSubmit }: Props) => {
           <div className="space-y-3">
             {options.map((option, i) => (
               <div className="flex items-end gap-2" key={`option-${i}`}>
-                <div className="flex-1 space-y-2">
+                <div className="flex flex-1 flex-col gap-2">
                   <Label htmlFor={`option-${i}`}>{`Option ${i + 1}`}</Label>
                   <Input
                     required
