@@ -33,6 +33,7 @@ jobs:
               - '.github/workflows/*'
 
   verify:
+    name: verify-infra
     needs: changes
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.result != 'success' || needs.changes.outputs.infrastructure != 'false') }}
     runs-on: ubuntu-latest
