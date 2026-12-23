@@ -94,7 +94,7 @@ const AskDavid = () => {
         >
           {showWhoIsDavidDetails && (
             <section
-              className="w-full max-w-xl rounded-[1.75rem] border border-border bg-card/95 p-5 text-left shadow-lg backdrop-blur"
+              className="w-full max-w-xl rounded-[1.75rem] border border-border bg-card/95 p-5 text-left shadow-lg backdrop-blur-sm"
               data-testid="who-is-david-panel"
             >
               <div className="space-y-3">
@@ -112,7 +112,7 @@ const AskDavid = () => {
           )}
           <button
             type="button"
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-card/90 px-4 py-2 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-accent/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="inline-flex items-center gap-2 rounded-full border border-border bg-card/90 px-4 py-2 text-sm font-medium text-foreground shadow-xs transition-colors hover:bg-accent/10 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             onClick={() => {
               setShowWhoIsDavidDetails((visible) => !visible);
             }}
