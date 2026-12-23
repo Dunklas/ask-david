@@ -34,12 +34,15 @@ jobs:
 
   verify:
     needs: changes
-    if: github.event_name != 'pull_request' || needs.changes.outputs.infrastructure != 'false'
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.result != 'success' || needs.changes.outputs.infrastructure != 'false') }}
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: iac
     steps:
+      - if: github.event_name == 'pull_request' && needs.changes.result != 'success'
+        working-directory: .
+        run: exit 1
       - uses: actions/checkout@v7
       - uses: hashicorp/setup-terraform@v4
       - run: terraform init -input=false -backend=false
